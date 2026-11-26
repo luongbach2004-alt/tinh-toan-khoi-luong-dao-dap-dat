@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính nhanh khối lượng đào đắp</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#ece8df;--card:#fffdf8;--ink:#2a2620;--mute:#6f685c;--line:#d8d1c2;--acc:#a5651d;--hd:#2a2620;--ok:#2e7d4f;--bad:#b3392f;--soil:#b98a52}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1b18;--card:#28251f;--ink:#efe9dc;--mute:#a69f90;--line:#3d382f;--acc:#d9a35c;--hd:#12100e;--soil:#8a6a3f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+header{background:var(--hd);color:#fff;padding:16px 0;border-bottom:5px solid var(--acc)}
+.w{max-width:1100px;margin:0 auto;padding:0 16px}
+h1{margin:0;font-size:20px;font-weight:800}h1 small{display:block;font-weight:400;font-size:13px;color:#c9c2b3}
+main{padding:20px 0 60px}
+.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:3px;padding:7px 8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.r{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{color:var(--mute);font-weight:500;font-size:12.5px}
+th:first-child,td:first-child{text-align:left}
+td input{padding:5px 6px;margin:0;text-align:right;min-width:62px}
+td:first-child input{text-align:left;min-width:110px}
+tr.sel td{background:rgba(165,101,29,.12)}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.btn{background:var(--ink);color:var(--card);border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn.s{background:none;color:var(--ink);border:1px solid var(--line);font-weight:500;padding:4px 10px;font-size:13px}
+.btn.y{background:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.k div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.k b{display:block;font-size:24px;line-height:1.2}.k span{font-size:12.5px;color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+svg{width:100%;height:auto;display:block}
+.note{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+@media print{.tools,.btn,#presetRow{display:none}}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Tính nhanh khối lượng đào đắp<small>Hố móng, rãnh có mái dốc · đất chiếm chỗ của móng và công trình ngầm · đất dư hoặc thiếu</small></div></header>
+<main class="w">
+<div class="card">
+ <h2>Thông số chung</h2>
+ <div class="r" id="presetRow">
+  <label>Loại đất (tham khảo)<select id="soil">
+   <option value="1.12">Cát</option><option value="1.20">Cát pha</option><option value="1.25" selected>Sét pha</option><option value="1.30">Sét</option><option value="">Nhập tay</option></select></label>
+  <label>Hệ số tơi xốp Kt<input id="kt" type="number" step="0.01" min="1" value="1.25"></label>
+  <label>Hệ số đầm chặt Kc<input id="kc" type="number" step="0.01" min="0.5" value="1.00"></label>
+  <label>Nhập mái dốc theo<select id="mode"><option value="m">Hệ số m (ngang/đứng)</option><option value="a">Góc mái dốc (độ)</option></select></label>
+ </div>
+ <p class="note">Hệ số tơi xốp và hệ số mái dốc ở đây chỉ để tham khảo. Hãy lấy theo báo cáo địa chất, biện pháp thi công và quy chuẩn áp dụng cho công trình. Kc là hệ số quy đổi thể tích đất nguyên thổ sang thể tích đất đắp đã đầm (1,00 nếu bỏ qua).</p>
+</div>
+
+<div class="card">
+ <h2>Danh sách hố móng / rãnh</h2>
+ <div class="tw"><table>
+  <thead><tr><th>Tên</th><th>Dài đáy (m)</th><th>Rộng đáy (m)</th><th>Sâu (m)</th><th id="mh">m</th><th>Số lượng</th><th>Thể tích móng/ngầm (m³/cái)</th><th>Đào (m³)</th><th>Móng/ngầm (m³)</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+  <tfoot><tr><td colspan="7">Tổng</td><td id="tE">0</td><td id="tS">0</td><td></td></tr></tfoot>
+ </table></div>
+ <div class="tools"><button class="btn y" id="add">Thêm hạng mục</button><button class="btn s" id="csv">Xuất CSV</button><button class="btn s" onclick="window.print()">In kết quả</button><button class="btn s" id="reset">Xóa tất cả</button></div>
+</div>
+
+<div class="g">
+ <div class="card"><h2>Kết quả tổng</h2><div class="k" id="res"></div></div>
+ <div class="card"><h2>Mặt cắt hạng mục đang chọn</h2><svg id="sec" viewBox="0 0 400 220" role="img" aria-label="Mặt cắt hố đào"></svg><p class="note" id="secNote"></p></div>
+</div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),KEY="dao-dap-v1",f2=n=>(+n).toLocaleString("vi-VN",{maximumFractionDigits:2,minimumFractionDigits:2});
+let st={items:[{n:"Hố móng M1",L:3,W:2,H:2,s:0.5,q:4,v:6}],sel:0};
+try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(Array.isArray(d.items)&&d.items.length)st=d}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const kt=()=>Math.max(1,+$("#kt").value||1),kc=()=>+$("#kc").value||1,mode=()=>$("#mode").value;
+const m=i=>mode()==="a"?1/Math.tan(Math.max(1,Math.min(89,i.s))*Math.PI/180):i.s;
+function vol(i){const mm=m(i),a=2*mm*i.H,L2=i.L+a,W2=i.W+a;return i.H/6*(i.L*i.W+L2*W2+(i.L+L2)*(i.W+W2))}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function table(){
+ $("#mh").textContent=mode()==="a"?"Góc mái (độ)":"m (ngang/đứng)";
+ $("#rows").innerHTML=st.items.map((i,k)=>`<tr class="${k===st.sel?"sel":""}" data-k="${k}"><td><input data-f="n" value="${esc(i.n)}"></td>${["L","W","H","s","q","v"].map(f=>`<td><input data-f="${f}" type="number" step="any" min="0" value="${i[f]}"></td>`).join("")}<td data-o="e"></td><td data-o="s"></td><td><button class="btn s" data-d="${k}" aria-label="Xóa hạng mục">Xóa</button></td></tr>`).join("");
+ calc()}
+function calc(){
+ let E=0,S=0;
+ st.items.forEach((i,k)=>{const e=vol(i)*i.q,s=i.v*i.q;E+=e;S+=s;const tr=$(`#rows tr[data-k="${k}"]`);if(tr){tr.querySelector('[data-o="e"]').textContent=f2(e);tr.querySelector('[data-o="s"]').textContent=f2(s)}});
+ $("#tE").textContent=f2(E);$("#tS").textContent=f2(S);
+ const need=Math.max(0,(E-S))*kc(),diff=E-need,T=kt();
+ const c=(b,s,col)=>`<div><b style="color:${col||"inherit"}">${b}</b><span>${s}</span></div>`;
+ $("#res").innerHTML=c(f2(E)+" m³","Đất đào (nguyên thổ)")+c(f2(E*T)+" m³","Đất đào (tơi xốp)")+c(f2(S)+" m³","Đất bị móng/công trình ngầm chiếm chỗ")+c(f2(need)+" m³","Đất đắp lại cần (nguyên thổ)")+
+  (diff>=0?c(f2(diff*T)+" m³","Đất dư cần vận chuyển đi (tơi xốp)","var(--ok)")+c(f2(diff)+" m³","Đất dư (nguyên thổ)"):c(f2(-diff)+" m³","Đất thiếu cần đắp thêm (nguyên thổ)","var(--bad)")+c(f2(-diff*T)+" m³","Đất thiếu quy ra tơi xốp"));
+ section();save()}
+function section(){
+ const i=st.items[st.sel]||st.items[0];if(!i)return;
+ const mm=m(i),H=i.H||0.01,top=i.L+2*mm*H,pad=24,sc=Math.min(352/Math.max(top,0.1),150/Math.max(H,0.1)),x0=200,y0=40;
+ const Hp=H*sc,bp=i.L*sc/2,tp=top*sc/2,ys=y0+Hp;
+ $("#sec").innerHTML=`<rect x="0" y="${y0-12}" width="400" height="${Hp+60}" fill="var(--soil)" opacity=".35"/><polygon points="${x0-tp},${y0} ${x0+tp},${y0} ${x0+bp},${ys} ${x0-bp},${ys}" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><line x1="0" y1="${y0}" x2="400" y2="${y0}" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="${x0}" y="${ys+16}" text-anchor="middle" font-size="12" fill="var(--ink)">đáy ${f2(i.L)} m</text><text x="${x0}" y="${y0-4}" text-anchor="middle" font-size="12" fill="var(--ink)">miệng ${f2(top)} m</text><text x="${x0}" y="${y0+Hp/2}" text-anchor="middle" font-size="12" fill="var(--mute)">sâu ${f2(i.H)} m</text>`;
+ $("#secNote").textContent=`Hạng mục: ${i.n}. Mặt cắt theo phương cạnh dài, miệng hố rộng hơn đáy mỗi bên ${f2(mm*i.H)} m. Bấm vào một dòng để xem mặt cắt của nó.`}
+$("#rows").addEventListener("input",e=>{const tr=e.target.closest("tr"),f=e.target.dataset.f;if(!tr||!f)return;const i=st.items[+tr.dataset.k];i[f]=f==="n"?e.target.value:Math.max(0,parseFloat(e.target.value)||0);calc()});
+$("#rows").addEventListener("click",e=>{const d=e.target.closest("[data-d]");if(d){st.items.splice(+d.dataset.d,1);if(!st.items.length)st.items.push({n:"Hạng mục 1",L:1,W:1,H:1,s:0.5,q:1,v:0});st.sel=0;table();return}const tr=e.target.closest("tr");if(tr&&st.sel!==+tr.dataset.k){st.sel=+tr.dataset.k;document.querySelectorAll("#rows tr").forEach(r=>r.classList.toggle("sel",+r.dataset.k===st.sel));section()}});
+$("#add").onclick=()=>{st.items.push({n:"Hạng mục "+(st.items.length+1),L:1,W:1,H:1,s:0.5,q:1,v:0});st.sel=st.items.length-1;table()};
+$("#soil").onchange=e=>{if(e.target.value)$("#kt").value=e.target.value;calc()};
+$("#kt").oninput=()=>{$("#soil").value="";calc()};$("#kc").oninput=calc;
+$("#mode").onchange=()=>{st.items.forEach(i=>i.s=mode()==="a"?45:0.5);table()};
+$("#reset").onclick=()=>{if(confirm("Xóa toàn bộ hạng mục?")){st.items=[{n:"Hạng mục 1",L:1,W:1,H:1,s:0.5,q:1,v:0}];st.sel=0;table()}};
+$("#csv").onclick=()=>{const q=v=>`"${String(v).replace(/"/g,'""')}"`;const t=kt();const rows=[["Tên","Dài đáy","Rộng đáy","Sâu","Mái dốc","Số lượng","Móng/ngầm m3/cái","Đào m3","Đào tơi m3"],...st.items.map(i=>{const e=vol(i)*i.q;return[i.n,i.L,i.W,i.H,i.s,i.q,i.v,e.toFixed(2),(e*t).toFixed(2)]})];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="khoi-luong-dao-dap.csv";a.click()};
+table();
+</script>
+</body>
+</html>
